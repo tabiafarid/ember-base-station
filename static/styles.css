@@ -1,0 +1,68 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #111;
+  color: #eee;
+}
+
+header {
+  padding: 12px 24px;
+  background: #1b1b1b;
+  border-bottom: 1px solid #333;
+}
+header h1 { margin: 0; font-size: 20px; }
+header p { margin: 4px 0 0; color: #aaa; }
+
+main {
+  display: flex;
+  gap: 16px;
+  padding: 16px 24px;
+  flex-wrap: wrap;
+}
+main > section { flex: 2; min-width: 300px; }
+aside { flex: 1; min-width: 250px; }
+
+.card {
+  background: #1b1b1b;
+  border: 1px solid #333;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.card h2 { margin: 0 0 8px; font-size: 16px; }
+
+.alert { border-color: #a33; background: #2a1414; }
+.alert h2, .red { color: #f66; }
+
+/* Map */
+.map-wrap { position: relative; }
+svg { width: 100%; display: block; background: #16201a; border-radius: 8px; }
+svg circle { stroke: #111; stroke-width: 2; cursor: pointer; }
+svg circle.fire { stroke: none; cursor: default; }
+
+#tooltip {
+  position: absolute;
+  background: #222;
+  border: 1px solid #444;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#tooltip strong { display: block; }
+svg text { fill: #eee; font-size: 14px; text-anchor: middle; }
+.link { stroke: #455; stroke-dasharray: 4 4; }
+.base { fill: #1b1b1b; stroke: #eee; stroke-width: 2; }
+.fire { fill: #f55; opacity: 0.25; }
+
+/* Node colours (used for map dots and legend) */
+.cool    { fill: #4c9be8; color: #4c9be8; }
+.normal  { fill: #5fb548; color: #5fb548; }
+.warm    { fill: #f0ad3c; color: #f0ad3c; }
+.hot     { fill: #f25555; color: #f25555; }
+.offline { fill: #666;    color: #666; }
+
+.legend { color: #aaa; margin: 8px 0 0; }
+.legend span { margin-left: 12px; }

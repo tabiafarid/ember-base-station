@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EMBER Base Station</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <header>
+    <h1>🔥 EMBER Base Station</h1>
+    <p><span id="online"></span> · <span class="red">1 active alert</span></p>
+  </header>
+
+  <main>
+    <!-- Map: nodes and links are drawn by script.js -->
+    <section class="card">
+      <div class="map-wrap">
+        <svg id="map" viewBox="0 0 800 500">
+          <g id="links" class="link"></g>
+          <circle cx="650" cy="200" r="90" class="fire"/>
+          <rect x="85" y="385" width="30" height="30" class="base"/>
+          <text x="100" y="440">Base</text>
+        </svg>
+        <div id="tooltip" hidden></div>
+      </div>
+
+      <p class="legend">
+        <span class="cool">●</span> Cool
+        <span class="normal">●</span> Normal
+        <span class="warm">●</span> Warm
+        <span class="hot">●</span> Hot
+        <span class="offline">●</span> Offline
+      </p>
+    </section>
+
+    <aside>
+      <section class="card alert">
+        <h2>Fire confirmed</h2>
+        <p>Nodes <span id="fire-nodes"></span> are reporting heat and smoke.</p>
+        <p>First detected 11:41</p>
+      </section>
+
+      <section class="card">
+        <h2>Node health</h2>
+        <ul>
+          <li>Node 8 — offline</li>
+          <li>Node 4 — low battery</li>
+          <li>All other nodes OK</li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
