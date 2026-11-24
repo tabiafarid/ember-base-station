@@ -1,8 +1,16 @@
 const base = { x: 100, y: 400 };
 const linkRange = 150; // nodes closer than this are linked by radio
 
-const map = document.getElementById("map");
 const tooltip = document.getElementById("tooltip");
+
+// Pick a status (colour) from the temperature
+function statusOf(node) {
+  if (node.temp === null) return "offline";
+  if (node.temp < 15) return "cool";
+  if (node.temp < 30) return "normal";
+  if (node.temp < 50) return "warm";
+  return "hot";
+}
 
 // Draw everything from a list of nodes
 function draw(nodes) {
@@ -19,33 +27,35 @@ function draw(nodes) {
   document.getElementById("links").innerHTML = links;
 
   // Draw the nodes and give each one a tooltip
+  const nodesGroup = document.getElementById("nodes");
+  nodesGroup.innerHTML = ""; // remove the old dots before drawing new ones
   for (const node of nodes) {
     const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
     dot.setAttribute("cx", node.x);
     dot.setAttribute("cy", node.y);
     dot.setAttribute("r", 10);
-    dot.setAttribute("class", node.status);
+    dot.setAttribute("class", statusOf(node));
     dot.addEventListener("mouseenter", () => showTooltip(node));
     dot.addEventListener("mouseleave", () => (tooltip.hidden = true));
-    map.appendChild(dot);
+    nodesGroup.appendChild(dot);
   }
 
-  const online = nodes.filter(n => n.status !== "offline");
-  const onFire = nodes.filter(n => n.status === "hot" || n.status === "warm");
+  const online = nodes.filter(n => statusOf(n) !== "offline");
+  const onFire = nodes.filter(n => ["warm", "hot"].includes(statusOf(n)));
 
   document.getElementById("online").textContent = `${online.length} of ${nodes.length} nodes online`;
   document.getElementById("fire-nodes").textContent = onFire.map(n => n.id).join(", ");
 }
 
 function showTooltip(node) {
-  if (node.status === "offline") {
+  if (statusOf(node) === "offline") {
     tooltip.innerHTML = `<strong>Node ${node.id}</strong>Offline`;
   } else {
     tooltip.innerHTML = `
       <strong>Node ${node.id}</strong>
       Temperature ${node.temp} °C<br>
       Battery ${node.battery} V<br>
-      Status ${node.status}`;
+      Status ${statusOf(node)}`;
   }
 
   tooltip.style.left = (node.x / 800) * 100 + "%";
@@ -57,7 +67,12 @@ function showTooltip(node) {
   tooltip.hidden = false;
 }
 
-// Ask the server for the node list
-fetch("/api/state")
-  .then(response => response.json())
-  .then(data => draw(data.nodes));
+// Ask the server for the node list and redraw
+function refresh() {
+  fetch("/api/state")
+    .then(response => response.json())
+    .then(data => draw(data.nodes));
+}
+
+refresh();                  // once right away
+setInterval(refresh, 2000); // then every 2 seconds (2000 ms)
