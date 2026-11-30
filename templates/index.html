@@ -37,18 +37,30 @@
 
     <aside>
       <section class="card alert">
-        <h2>Fire confirmed</h2>
+        <h2>Fire Confirmed</h2>
         <p>Nodes <span id="fire-nodes"></span> are reporting heat and smoke.</p>
-        <p>First detected 11:41</p>
+        <p>First Detected at 11:41</p>
       </section>
 
       <section class="card">
-        <h2>Node health</h2>
+        <h2>Node Health</h2>
         <ul>
-          <li>Node 8 — offline</li>
-          <li>Node 4 — low battery</li>
-          <li>All other nodes OK</li>
+          <li>Node 8 — Offline</li>
+          <li>Node 4 — Low Battery</li>
+          <li>All Other Nodes - OK</li>
         </ul>
+      </section>
+      <section class="card" id="node-details" hidden>
+        <h2>Sensor Details</h2>
+
+        <p><strong>Node ID:</strong> <span id="detail-id"></span></p>
+        <p><strong>Status:</strong> <span id="detail-status"></span></p>
+        <p><strong>Temperature:</strong> <span id="detail-temp"></span></p>
+        <p><strong>Humidity:</strong> <span id="detail-humidity"></span></p>
+        <p><strong>Battery:</strong> <span id="detail-battery"></span></p>
+        <p><strong>Position:</strong> <span id="detail-position"></span></p>
+
+        <button id="close-details">Close</button>
       </section>
     </aside>
   </main>

@@ -2,6 +2,7 @@ const base = { x: 100, y: 400 };
 const linkRange = 150; // nodes closer than this are linked by radio
 
 const tooltip = document.getElementById("tooltip");
+let selectedNodeId = null;
 
 // Pick a status (colour) from the temperature
 function statusOf(node) {
@@ -36,7 +37,14 @@ function draw(nodes) {
     dot.setAttribute("r", 10);
     dot.setAttribute("class", statusOf(node));
     dot.addEventListener("mouseenter", () => showTooltip(node));
-    dot.addEventListener("mouseleave", () => (tooltip.hidden = true));
+    dot.addEventListener("mouseleave", () => {
+      tooltip.hidden = true});
+
+    dot.addEventListener("click", () => {
+      selectedNodeId = node.id;
+      showNodeDetails(node);
+    });
+
     nodesGroup.appendChild(dot);
   }
 
@@ -45,6 +53,15 @@ function draw(nodes) {
 
   document.getElementById("online").textContent = `${online.length} of ${nodes.length} nodes online`;
   document.getElementById("fire-nodes").textContent = onFire.map(n => n.id).join(", ");
+
+  // Keep the selected sensor details updated
+  if (selectedNodeId !== null) {
+    const selectedNode = nodes.find(n => n.id === selectedNodeId);
+
+    if (selectedNode) {
+      showNodeDetails(selectedNode);
+    }
+  }
 }
 
 function showTooltip(node) {
@@ -67,6 +84,20 @@ function showTooltip(node) {
   tooltip.hidden = false;
 }
 
+// function takes sensor's info and displays it
+function showNodeDetails(node) {
+  const panel = document.getElementById("node-details");
+
+  document.getElementById("detail-id").textContent = node.id;
+  document.getElementById("detail-status").textContent = statusOf(node);
+  document.getElementById("detail-temp").textContent = node.temp === null ? "Offline" : `${node.temp} °C`;
+  document.getElementById("detail-humidity").textContent = node.humidity === null ? "Unavailable" : `${node.humidity}`;
+  document.getElementById("detail-battery").textContent = node.battery === null ? "Unavailable" : `${node.battery} V`;
+  document.getElementById("detail-position").textContent = `${node.x}, ${node.y}`;
+
+  panel.hidden = false;
+}
+
 // Ask the server for the node list and redraw
 function refresh() {
   fetch("/api/state")
@@ -76,3 +107,8 @@ function refresh() {
 
 refresh();                  // once right away
 setInterval(refresh, 2000); // then every 2 seconds (2000 ms)
+
+document.getElementById("close-details").addEventListener("click", () => {
+  document.getElementById("node-details").hidden = true;
+  selectedNodeId = null;
+});
