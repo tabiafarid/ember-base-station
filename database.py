@@ -23,10 +23,21 @@ def initialize_database():
             temperature REAL,
             humidity REAL,
             battery_voltage REAL,
+            gas_index REAL,
+            message_type TEXT,
+            sequence INTEGER,
+            hops INTEGER,
             timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (node_id) REFERENCES nodes(id)
         )
     """)
+
+    # Older ember.db files were made before these columns existed
+    existing = [row[1] for row in cursor.execute("PRAGMA table_info(readings)")]
+    for column, kind in [("gas_index", "REAL"), ("message_type", "TEXT"),
+                         ("sequence", "INTEGER"), ("hops", "INTEGER")]:
+        if column not in existing:
+            cursor.execute(f"ALTER TABLE readings ADD COLUMN {column} {kind}")
 
     # Store detected fire-risk alerts
     cursor.execute("""
@@ -77,6 +88,22 @@ def insert_initial_nodes():
     connection.close()
 
     print("Sensor nodes inserted successfully!")
+
+
+def save_reading(node_id, temperature, humidity, battery_voltage,
+                 gas_index, message_type, sequence, hops):
+    connection = sqlite3.connect(DATABASE)
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        INSERT INTO readings (node_id, temperature, humidity, battery_voltage,
+                              gas_index, message_type, sequence, hops)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    """, (node_id, temperature, humidity, battery_voltage,
+          gas_index, message_type, sequence, hops))
+
+    connection.commit()
+    connection.close()
 
 
 if __name__ == "__main__":
