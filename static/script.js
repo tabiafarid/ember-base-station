@@ -15,8 +15,11 @@ function statusOf(node) {
 
 // Draw everything from a list of nodes
 function draw(nodes) {
+  // Nodes that just joined have no position yet, so they can't be drawn
+  const placed = nodes.filter(n => n.x !== null && n.y !== null);
+
   // Draw dotted radio links between nearby nodes (and the base)
-  const points = [base, ...nodes];
+  const points = [base, ...placed];
   let links = "";
   points.forEach((a, i) => {
     points.slice(i + 1).forEach(b => {
@@ -30,7 +33,7 @@ function draw(nodes) {
   // Draw the nodes and give each one a tooltip
   const nodesGroup = document.getElementById("nodes");
   nodesGroup.innerHTML = ""; // remove the old dots before drawing new ones
-  for (const node of nodes) {
+  for (const node of placed) {
     const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
     dot.setAttribute("cx", node.x);
     dot.setAttribute("cy", node.y);
