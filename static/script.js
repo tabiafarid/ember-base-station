@@ -4,7 +4,6 @@ const linkRange = 150; // nodes closer than this are linked by radio
 const tooltip = document.getElementById("tooltip");
 let selectedNodeId = null;
 
-// Pick a status (colour) from the temperature
 function statusOf(node) {
   if (node.temp === null) return "offline";
   if (node.temp < 15) return "cool";
@@ -15,10 +14,10 @@ function statusOf(node) {
 
 // Draw everything from a list of nodes
 function draw(nodes) {
-  // Nodes that just joined have no position yet, so they can't be drawn
+  // Nodes that just joined have no position yet so they can't be drawn
   const placed = nodes.filter(n => n.x !== null && n.y !== null);
 
-  // Draw dotted radio links between nearby nodes (and the base)
+  // dotted radio links between nearby nodes (and the base)
   const points = [base, ...placed];
   let links = "";
   points.forEach((a, i) => {
@@ -30,7 +29,7 @@ function draw(nodes) {
   });
   document.getElementById("links").innerHTML = links;
 
-  // Draw the nodes and give each one a tooltip
+  // Draw the nodes and give each a tooltip
   const nodesGroup = document.getElementById("nodes");
   nodesGroup.innerHTML = ""; // remove the old dots before drawing new ones
   for (const node of placed) {
@@ -55,9 +54,17 @@ function draw(nodes) {
   const onFire = nodes.filter(n => ["warm", "hot"].includes(statusOf(n)));
 
   document.getElementById("online").textContent = `${online.length} of ${nodes.length} nodes online`;
-  document.getElementById("fire-nodes").textContent = onFire.map(n => n.id).join(", ");
+  const ids = onFire.map(n => n.id).join(", ");
+  let message;
+  if (onFire.length === 0) {
+    message = "No nodes are reporting high temperatures.";
+  } else if (onFire.length === 1) {
+    message = `Node ${ids} is reporting high temperatures.`;
+  } else {
+    message = `Nodes ${ids} are reporting high temperatures.`;
+  }
+  document.getElementById("fire-nodes").textContent = message;
 
-  // Keep the selected sensor details updated
   if (selectedNodeId !== null) {
     const selectedNode = nodes.find(n => n.id === selectedNodeId);
 
@@ -109,7 +116,7 @@ function refresh() {
 }
 
 refresh();                  // once right away
-setInterval(refresh, 2000); // then every 2 seconds (2000 ms)
+setInterval(refresh, 2000); // then every 2 seconds
 
 document.getElementById("close-details").addEventListener("click", () => {
   document.getElementById("node-details").hidden = true;

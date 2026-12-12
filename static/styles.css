@@ -35,7 +35,7 @@ aside { flex: 1; min-width: 250px; }
 .alert h2, .red { color: #f66; }
 
 /* Map */
-.map-wrap { position: relative; }
+.map-wrap { position: relative; max-width: 800px; margin: 0 auto; }
 svg { width: 100%; display: block; background: #16201a; border-radius: 8px; }
 svg circle { stroke: #111; stroke-width: 2; cursor: pointer; }
 svg circle.fire { stroke: none; cursor: default; }
@@ -57,7 +57,7 @@ svg text { fill: #eee; font-size: 14px; text-anchor: middle; }
 .base { fill: #1b1b1b; stroke: #eee; stroke-width: 2; }
 .fire { fill: #f55; opacity: 0.25; }
 
-/* Node colours (used for map dots and legend) */
+/* Node colours */
 .cool    { fill: #4c9be8; color: #4c9be8; }
 .normal  { fill: #5fb548; color: #5fb548; }
 .warm    { fill: #f0ad3c; color: #f0ad3c; }

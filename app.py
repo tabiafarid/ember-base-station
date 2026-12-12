@@ -8,11 +8,10 @@ from packet import decode, MSG_TYPE_NAMES, HEARTBEAT, FIRE
 
 app = Flask(__name__)
 
-# Make sure the database and its tables exist (safe to run every start)
 initialize_database()
 insert_initial_nodes()
 
-# Sensor nodes. x/y are positions on the 800 x 500 map.
+# Sensor nodes. x/y are positions on map.
 # Later steps will update this list from the radio instead of hardcoding it.
 nodes = [
     {"id": 1,  "x": 200, "y": 350, "temp": 18,   "humidity": 55, "battery": 3.9},
@@ -33,20 +32,17 @@ nodes = [
 ]
 
 
-# Retransmissions and multiple routes can deliver the same packet more than
-# once. A packet with the same (node_id, seq) seen within this many seconds is
+# A packet with the same (node_id, seq) seen within this many seconds is
 # treated as a copy. Kept short because seq is only 8 bits and wraps at 255.
 DUPLICATE_WINDOW_S = 120
-recent_packets = {}  # (node_id, seq) -> time first received
+recent_packets = {}
 
 # The radio reader and the web server can run in different threads
 state_lock = threading.Lock()
 
 
 def find_or_register_node(node_id):
-    """Return the node with this id, adding it if it's new.
-
-    New nodes join without any setup on the base station (FR-12). Its position is unknown
+    """Return the node with this id, adding it if it's new. Its position is unknown
     until it is localized, so it is not drawn on the map yet.
     """
     node = next((n for n in nodes if n["id"] == node_id), None)
@@ -96,8 +92,6 @@ def handle_packet(raw):
             node[field] = packet[field]
 
         if packet["msg_type"] == FIRE:
-            # When the node first triggered: used later for the fire
-            # location and for working out which way it is spreading
             node["triggered_at"] = now - packet["age_ms"] / 1000
 
         save_reading(packet["node_id"], packet["temp"], packet["humidity"],
@@ -117,7 +111,7 @@ def state():
     return jsonify({"nodes": nodes})
 
 
-# Lets us test without a radio: send the 9 packet bytes as a hex string.
+# test without a radio: send the 9 packet bytes as a hex string.
 #   curl -X POST localhost:5000/api/packet -H "Content-Type: application/json"
 #        -d '{"hex": "400301829629900000"}'
 # To make the hex for a packet:
@@ -135,7 +129,7 @@ def receive_packet():
     return jsonify({"ok": True, "duplicate": not processed})
 
 
-# TEMPORARY (for testing step 3): visit /test/heat/3 to heat node 3 by 10 °C
+# TEMPORARY (for testing step 3): /test/heat/3 to heat node 3 by 10 °C
 @app.route("/test/heat/<int:node_id>")
 def test_heat(node_id):
     for node in nodes:

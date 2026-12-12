@@ -1,13 +1,13 @@
 """Decode (and encode, for testing) the 9-byte EMBER radio packet.
 
 Layout comes from the Quantization Table in the hardware stack document.
-Fields are packed most-significant-bit first, in this order:
+Fields are in this order:
 
     field          bits  encoding
     msg_type        2    0-3
     hop             4    hop level 0-15
     node_id        10    0-1023
-    seq             8    0-255, used to spot duplicates
+    seq             8    0-255
     temp            8    code = (T + 20) * 2      -> -20 to 107.5 C, 0.5 C steps
     gas             8    code = VOC index / 2     -> 0 to 510
     humidity        7    code = RH %              -> 0 to 100
@@ -19,8 +19,8 @@ That is 71 bits; the last bit of the 9th byte is padding.
 
 PACKET_SIZE = 9
 
-# The table names "Heartbeat, Fire, Sync, etc." but not which number is which.
-# TODO: confirm these codes with the networking/firmware team.
+# The table has "Heartbeat, Fire, Sync, etc." but not which number is which.
+# TODO: confirm these codes with the networking team.
 HEARTBEAT = 0
 FIRE = 1
 SYNC = 2
@@ -38,11 +38,11 @@ FIELDS = [
     ("battery", 8),
     ("age_ms", 16),
 ]
-TOTAL_BITS = sum(width for _, width in FIELDS)  # 71
+TOTAL_BITS = sum(width for _, width in FIELDS)
 
 
 def decode(raw):
-    """Turn 9 bytes into a dict of real-world values. Raises ValueError if invalid."""
+    """Turn 9 bytes into a dict of values. Raises ValueError if invalid."""
     if len(raw) != PACKET_SIZE:
         raise ValueError(f"packet must be {PACKET_SIZE} bytes, got {len(raw)}")
 
